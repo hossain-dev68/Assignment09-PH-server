@@ -45,13 +45,17 @@ function escapeRegex(value) {
 function serviceSort(sort) {
   switch (sort) {
     case "price-asc":
+    case "price_asc":
       return { price: 1, name: 1 };
     case "price-desc":
+    case "price_desc":
       return { price: -1, name: 1 };
     case "name":
       return { name: 1 };
     case "oldest":
       return { createdAt: 1 };
+    case "featured":
+      return { featured: -1, createdAt: -1 };
     default:
       return { featured: -1, createdAt: -1 };
   }

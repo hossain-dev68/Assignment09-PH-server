@@ -106,7 +106,7 @@ The seed is idempotent: it skips services that already exist by name.
 
 ### Create an administrator
 
-The client automatically makes the **first registered account** an admin, and any email listed in the client's `ADMIN_EMAILS` is promoted on sign-up. To promote an existing account:
+Public sign-up always creates customer accounts. To grant administrator access, register the account normally and then promote it from the server with this trusted script:
 
 ```bash
 npm run make-admin -- admin@example.com
