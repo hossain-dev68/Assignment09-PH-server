@@ -4,7 +4,7 @@ import { closeDatabase, connectToDatabase } from "../src/db/mongo.js";
 const services = [
   {
     name: "Signature Cut & Finish",
-    category: "Hair",
+    category: "Haircut & Styling",
     description:
       "A consultation-led precision cut, washed with our botanical shampoo and finished with a soft, lived-in blow-dry.",
     price: 85,
@@ -15,7 +15,7 @@ const services = [
   },
   {
     name: "Gloss & Go",
-    category: "Colour",
+    category: "Hair Coloring",
     description:
       "A clear or tinted gloss that boosts shine, softens brassiness, and leaves colour looking freshly salon-finished.",
     price: 110,
@@ -26,7 +26,7 @@ const services = [
   },
   {
     name: "Balayage Refresh",
-    category: "Colour",
+    category: "Hair Coloring",
     description:
       "Hand-painted lightening through the mid-lengths and ends, toned to a warm, dimensional finish. Includes a gloss and blow-dry.",
     price: 240,
@@ -37,7 +37,7 @@ const services = [
   },
   {
     name: "Silk Press",
-    category: "Hair",
+    category: "Hair Treatment",
     description:
       "A deep-conditioning treatment followed by a gentle blow-dry and silk press for smooth, swingy movement.",
     price: 95,
@@ -47,8 +47,19 @@ const services = [
     featured: false,
   },
   {
+    name: "Keratin Smoothing",
+    category: "Hair Treatment",
+    description:
+      "A protein-rich smoothing treatment that tames frizz, strengthens the mid-lengths, and leaves hair glossy for weeks.",
+    price: 180,
+    duration: 120,
+    image:
+      "https://images.unsplash.com/photo-1519699047748-de8e457a634e?auto=format&fit=crop&w=1200&q=80",
+    featured: false,
+  },
+  {
     name: "Gel Manicure",
-    category: "Nails",
+    category: "Manicure & Pedicure",
     description:
       "Shape, cuticle care, and a long-wear gel colour cured to a glassy finish. Choose from our seasonal palette.",
     price: 55,
@@ -59,7 +70,7 @@ const services = [
   },
   {
     name: "Spa Pedicure",
-    category: "Nails",
+    category: "Manicure & Pedicure",
     description:
       "A warm soak, exfoliation, callus care, massage, and polish for feet that feel brand new.",
     price: 70,
@@ -70,7 +81,7 @@ const services = [
   },
   {
     name: "Glass Skin Facial",
-    category: "Skin",
+    category: "Facial & Skincare",
     description:
       "A layered hydration facial with gentle exfoliation, enzyme therapy, and a cooling sculpting massage for a dewy finish.",
     price: 135,
@@ -81,7 +92,7 @@ const services = [
   },
   {
     name: "Express Glow",
-    category: "Skin",
+    category: "Facial & Skincare",
     description:
       "Thirty minutes of cleansing, gentle exfoliation, and a brightening mask - ideal before an event.",
     price: 65,
@@ -92,7 +103,7 @@ const services = [
   },
   {
     name: "Lash Lift & Tint",
-    category: "Skin",
+    category: "Facial & Skincare",
     description:
       "A lifting treatment that opens the eye, finished with a tint for definition that lasts up to six weeks.",
     price: 75,
@@ -103,7 +114,7 @@ const services = [
   },
   {
     name: "Scalp Ritual",
-    category: "Spa",
+    category: "Spa & Massage",
     description:
       "A slow scalp massage with warm oil, steam, and a clarifying wash to release tension and reset the roots.",
     price: 90,
@@ -111,6 +122,28 @@ const services = [
     image:
       "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1200&q=80",
     featured: false,
+  },
+  {
+    name: "Aromatherapy Massage",
+    category: "Spa & Massage",
+    description:
+      "A full-body massage with warm botanical oils, designed to ease tension and leave you completely restored.",
+    price: 125,
+    duration: 60,
+    image:
+      "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1200&q=80",
+    featured: true,
+  },
+  {
+    name: "Soft Glam Makeup",
+    category: "Makeup",
+    description:
+      "A luminous, camera-ready makeup application with skin prep, soft definition, and a long-wear finish.",
+    price: 95,
+    duration: 60,
+    image:
+      "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1200&q=80",
+    featured: true,
   },
   {
     name: "Bridal Hair & Makeup",
@@ -125,7 +158,7 @@ const services = [
   },
   {
     name: "Event Blowout",
-    category: "Hair",
+    category: "Haircut & Styling",
     description:
       "Camera-ready volume, smoothness, or soft waves, finished with heat protection and a flexible hold.",
     price: 65,
@@ -149,6 +182,14 @@ async function seed() {
     const existing = await collection.findOne({ name: service.name });
 
     if (existing) {
+      // Keep the demo catalogue aligned with the assignment's category names
+      // without overwriting other fields an administrator may have edited.
+      if (existing.category !== service.category) {
+        await collection.updateOne(
+          { _id: existing._id },
+          { $set: { category: service.category, updatedAt: now } },
+        );
+      }
       skipped += 1;
       continue;
     }
