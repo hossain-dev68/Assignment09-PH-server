@@ -62,6 +62,7 @@ export function serializeAppointment(appointment) {
     id: String(appointment._id),
     serviceId: String(appointment.serviceId),
     serviceName: appointment.serviceName || "",
+    serviceCategory: appointment.serviceCategory || "",
     serviceImage: appointment.serviceImage || "",
     servicePrice: Number(appointment.servicePrice || 0),
     serviceDuration: Number(appointment.serviceDuration || 0),

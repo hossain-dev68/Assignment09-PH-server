@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb";
 import Stripe from "stripe";
 import { env, isStripeConfigured } from "../config/env.js";
 import { getDb } from "../db/mongo.js";
-import { authenticate } from "../middleware/auth.js";
+import { authenticate, roleGuard } from "../middleware/auth.js";
 import { ApiError, asyncHandler } from "../utils/http.js";
 import {
   parseObjectId,
@@ -32,6 +32,7 @@ function getStripe() {
 router.post(
   "/checkout/:appointmentId",
   authenticate,
+  roleGuard("customer"),
   asyncHandler(async (req, res) => {
     const db = await getDb();
     const appointmentId = parseObjectId(req.params.appointmentId, "appointment ID");
@@ -115,6 +116,7 @@ router.post(
 router.get(
   "/session/:sessionId",
   authenticate,
+  roleGuard("customer"),
   asyncHandler(async (req, res) => {
     const db = await getDb();
     const userId = parseObjectId(req.user.id, "user ID");
@@ -123,10 +125,7 @@ router.get(
       stripeSessionId: req.params.sessionId,
     });
 
-    if (
-      !appointment ||
-      (String(appointment.userId) !== String(userId) && req.user.role !== "admin")
-    ) {
+    if (!appointment || String(appointment.userId) !== String(userId)) {
       throw new ApiError(404, "That payment session could not be found.");
     }
 
@@ -147,6 +146,7 @@ router.get(
 router.get(
   "/my",
   authenticate,
+  roleGuard("customer"),
   asyncHandler(async (req, res) => {
     const db = await getDb();
     const transactions = await db

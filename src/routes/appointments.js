@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { getDb } from "../db/mongo.js";
-import { authenticate } from "../middleware/auth.js";
+import { authenticate, roleGuard } from "../middleware/auth.js";
 import { validate } from "../middleware/validate.js";
 import { ApiError, asyncHandler } from "../utils/http.js";
 import {
@@ -51,6 +51,7 @@ function assertFutureSlot(date, time) {
 router.post(
   "/",
   authenticate,
+  roleGuard("customer"),
   validate(createSchema),
   asyncHandler(async (req, res) => {
     const db = await getDb();
@@ -84,6 +85,7 @@ router.post(
     const appointment = {
       serviceId: service._id,
       serviceName: service.name,
+      serviceCategory: service.category || "",
       serviceImage: service.image || "",
       servicePrice: Number(service.price || 0),
       serviceDuration: Number(service.duration || 0),
@@ -114,6 +116,7 @@ router.post(
 router.get(
   "/my",
   authenticate,
+  roleGuard("customer"),
   asyncHandler(async (req, res) => {
     const db = await getDb();
     const appointments = await db
@@ -129,6 +132,7 @@ router.get(
 router.patch(
   "/:id/cancel",
   authenticate,
+  roleGuard("customer"),
   asyncHandler(async (req, res) => {
     const db = await getDb();
     const id = parseObjectId(req.params.id, "appointment ID");

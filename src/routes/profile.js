@@ -52,6 +52,8 @@ router.get(
         totalAppointments: appointments.length,
         upcoming: upcoming.length,
         pending: appointments.filter((item) => item.status === "pending").length,
+        confirmed: appointments.filter((item) => item.status === "confirmed")
+          .length,
         completed: appointments.filter((item) => item.status === "completed")
           .length,
         cancelled: appointments.filter((item) => item.status === "cancelled")
